@@ -11,9 +11,12 @@ def edition(reel):
     reel = normalize_input(reel)
     result = compile_scores(reel)
     frames = timeline(reel)
+    review = evaluate(frames, result['route'], reel['dwell'], reel['fee'])
+    if not review['legal']:
+        raise ValueError('no complete compliant cut exists for this score axis')
     return {'clip': reel['clip'], 'revision': reel['revision'], 'dwell': reel['dwell'], 'fee': reel['fee'],
             'cost': result['cost'], 'frames': frames, 'route': result['route'],
-            'review': evaluate(frames, result['route'], reel['dwell'], reel['fee'])}
+            'review': review}
 
 
 def same_axis(before, after):

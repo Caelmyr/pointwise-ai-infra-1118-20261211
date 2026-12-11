@@ -3,11 +3,7 @@ from reeljoin.editions import build_cut, catalogue, common_assets, compare, mani
 
 from .contracts import request
 from .delivery import asset, compare_next, history, investigate, load_frame, receipt_index
-
-
-def retarget(session, replacement):
-    session['revision'] = replacement['revision']
-    session['route'] = replacement['route'][:]
+from .relay import commit_relay, plan_relay
 
 
 def operate(state, verb, data):
@@ -65,9 +61,10 @@ def operate(state, verb, data):
     if reader['cut'] is not None:
         raise ValueError('cut is already complete')
     if verb == 'adopt':
-        replacement = records[data['revision']]
-        retarget(reader, replacement)
-        return {'revision': reader['revision'], 'cursor': len(reader['receipts'])}
+        plan = plan_relay(name, reader, records, data['revision'])
+        if plan['adopted']:
+            commit_relay(reader, plan)
+        return plan
     position = len(reader['receipts'])
     if verb == 'deliver':
         return load_frame(reader, current, data['token'], position)

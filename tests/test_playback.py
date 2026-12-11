@@ -69,16 +69,40 @@ class TestPlayback(unittest.TestCase):
         self.assertEqual(self.command('status',{'reader':'reader'})['revision'],'scan-one')
         self.assertEqual(self.deliver(4)['camera'],'B')
 
-    def test_rejects_physical_illegal_route_without_issuing(self):
-        frames=reel(((0,2),(10,0),(10,0)),clip='divided')
+    def test_split_seams_share_the_global_axis_plan(self):
+        # examples/seams.json material: the old per-shard optimizer picked A for
+        # the singleton first shard and BB for the second, stitching the illegal
+        # sequence ABB (A ran only one frame before a dwell-2 switch).  Planning
+        # the whole axis yields the same legal BBB cut as the whole package.
+        frames=reel(((0,2),(10,0),(10,0)),clip='divided',revision='initial')
         one=frames['shards'][0]
         frames['shards']=[one[:1],one[1:]]
         start(self.command,frames,reader='second')
-        self.command('deliver',{'reader':'second','token':'1'})
-        before=deepcopy(self.state)
+        plan=self.command('plan',{'clip':'divided','revision':'initial'})
+        self.assertEqual(plan['route'],list('BBB'))
+        self.assertEqual(plan['cost'],2)
+        self.assertEqual(plan['review']['total'],2)
+        for index in range(1,4):
+            receipt=self.command('deliver',{'reader':'second','token':f'seam-{index}'})
+            self.assertEqual((receipt['frame'],receipt['camera']),(index,'B'))
+        cut=self.command('finish',{'reader':'second'})
+        self.assertEqual([row['camera'] for row in cut['frames']],list('BBB'))
+        self.assertEqual(cut['total'],2)
+        self.assertEqual(cut['transitions'],[])
+
+    def test_delivery_guard_rejects_illegal_route_without_issuing(self):
+        # Defense in depth: even if a session's stored route were physically
+        # impossible from its real head, delivery must fail before mutating the
+        # reader or writing a receipt.
+        from reeljoin.editions import edition
+        from reeljoin.playback.delivery import load_frame
+        item=edition(reel(((0,2),(10,0),(10,0)),clip='divided'))
+        reader={'camera':'A','length':1,'route':['B','B','B'],'receipts':{}}
+        before=deepcopy(reader)
         with self.assertRaisesRegex(ValueError,'physical cut'):
-            self.command('deliver',{'reader':'second','token':'2'})
-        self.assertEqual(self.state,before)
+            load_frame(reader,item,'illegal-token',1)
+        self.assertEqual(reader,before)
+        self.assertEqual(reader['receipts'],{})
 
     def test_edition_index_counts_source_provenance(self):
         self.deliver(1)

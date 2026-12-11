@@ -37,9 +37,15 @@ class TestTrials(unittest.TestCase):
         self.assertEqual(first,fuzz(self.args))
         self.assertEqual([entry['seed'] for entry in first['details']],list(range(721,725)))
         self.assertEqual(first['affected'],sum(bool(entry['changed']) for entry in first['details']))
+        # Global axis planning makes every legal shard reshape identical.
+        self.assertEqual(first['affected'],0)
+        self.assertTrue(all(not entry['changed'] for entry in first['details']))
+        self.assertTrue(all(entry['cost_delta']==0 for entry in first['details']))
+        self.assertTrue(all(not entry['illegal_switches'] for entry in first['details']))
         summary=significant(self.args)
         self.assertEqual(summary['sample_size'],4)
         self.assertEqual(summary['choice_changes'],sum(len(entry['changed']) for entry in first['details']))
+        self.assertEqual(summary['seam_breaks'],0)
 
     def test_dropout_remains_masked(self):
         report=mask_review({'frames':14,'seed':61})

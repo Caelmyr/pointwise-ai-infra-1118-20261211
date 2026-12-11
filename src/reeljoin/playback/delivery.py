@@ -48,7 +48,13 @@ def compare_next(reader, record):
     if position == len(record['frames']):
         return {'cursor': position, 'next': None, 'active_camera': reader['camera']}
     target = record['frames'][position]
-    proposed = record['route'][position]
+    # When inspecting the edition the session is currently committed to, the
+    # effective route may be a relay suffix planned from the real prefix; an
+    # explicitly named other revision always shows that edition's own plan.
+    if record['revision'] == reader['revision'] and position < len(reader['route']):
+        proposed = reader['route'][position]
+    else:
+        proposed = record['route'][position]
     qualities = []
     for camera, penalty in target['scores'].items():
         blocked = advance((reader['camera'], reader['length']), camera, record['dwell']) is None
