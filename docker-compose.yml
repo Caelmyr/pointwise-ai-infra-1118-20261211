@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports:
+      - '127.0.0.1:22860:22860'
+    volumes:
+      - archive-data:/var/reel
+volumes:
+  archive-data:

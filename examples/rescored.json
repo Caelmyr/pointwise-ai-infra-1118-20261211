@@ -1,0 +1,76 @@
+{
+  "clip": "concert",
+  "revision": "rescored",
+  "dwell": 2,
+  "fee": 1,
+  "shards": [
+    [
+      {
+        "frame": 1,
+        "scores": {
+          "A": 8,
+          "B": 0
+        },
+        "assets": {
+          "A": "rescored-A-1",
+          "B": "rescored-B-1"
+        }
+      },
+      {
+        "frame": 2,
+        "scores": {
+          "A": 8,
+          "B": 0
+        },
+        "assets": {
+          "A": "rescored-A-2",
+          "B": "rescored-B-2"
+        }
+      },
+      {
+        "frame": 3,
+        "scores": {
+          "A": 8,
+          "B": 0
+        },
+        "assets": {
+          "A": "rescored-A-3",
+          "B": "rescored-B-3"
+        }
+      },
+      {
+        "frame": 4,
+        "scores": {
+          "A": 0,
+          "B": 7
+        },
+        "assets": {
+          "A": "rescored-A-4",
+          "B": "rescored-B-4"
+        }
+      },
+      {
+        "frame": 5,
+        "scores": {
+          "A": 0,
+          "B": 7
+        },
+        "assets": {
+          "A": "rescored-A-5",
+          "B": "rescored-B-5"
+        }
+      },
+      {
+        "frame": 6,
+        "scores": {
+          "A": 0,
+          "B": 7
+        },
+        "assets": {
+          "A": "rescored-A-6",
+          "B": "rescored-B-6"
+        }
+      }
+    ]
+  ]
+}

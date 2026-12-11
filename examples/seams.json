@@ -1,0 +1,45 @@
+{
+  "clip": "concert",
+  "revision": "initial",
+  "dwell": 2,
+  "fee": 1,
+  "shards": [
+    [
+      {
+        "frame": 1,
+        "scores": {
+          "A": 0,
+          "B": 2
+        },
+        "assets": {
+          "A": "initial-A-1",
+          "B": "initial-B-1"
+        }
+      }
+    ],
+    [
+      {
+        "frame": 2,
+        "scores": {
+          "A": 10,
+          "B": 0
+        },
+        "assets": {
+          "A": "initial-A-2",
+          "B": "initial-B-2"
+        }
+      },
+      {
+        "frame": 3,
+        "scores": {
+          "A": 10,
+          "B": 0
+        },
+        "assets": {
+          "A": "initial-A-3",
+          "B": "initial-B-3"
+        }
+      }
+    ]
+  ]
+}
